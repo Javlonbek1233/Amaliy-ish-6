@@ -1,0 +1,6 @@
+{
+  "name": "GreenRoom",
+  "description": "A futuristic smart indoor gardening platform for modern eco-tech enthusiasts. Plan your garden, track water, and get AI lighting recommendations.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

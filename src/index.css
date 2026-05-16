@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-neon-green: #00FF41;
+  --color-neon-green-glow: rgba(0, 255, 65, 0.4);
+  --color-bg-dark: #0A0B0C;
+  --color-border-dark: #2D3136;
+  --color-panel-bg: #131518;
+  --color-text-muted: #6B7280;
+  --color-text-bright: #E0E4E8;
+}
+
+@layer base {
+  body {
+    @apply bg-bg-dark text-text-bright font-sans antialiased;
+  }
+}
+
+/* Panel and Card Styles from Theme */
+.tech-panel {
+  @apply bg-panel-bg border border-border-dark relative overflow-hidden;
+}
+
+.tech-card {
+  @apply bg-[#1A1C1E] border border-border-dark p-4;
+}
+
+.tech-label {
+  @apply font-mono text-[10px] uppercase tracking-widest text-text-muted mb-2;
+}
+
+.glow-text {
+  text-shadow: 0 0 10px var(--color-neon-green-glow);
+}
+
+.glow-border {
+  box-shadow: 0 0 15px var(--color-neon-green-glow);
+}
+
+.blueprint-grid {
+  background-image: linear-gradient(var(--color-border-dark) 1px, transparent 1px), 
+                    linear-gradient(90deg, var(--color-border-dark) 1px, transparent 1px);
+  background-size: 40px 40px;
+}

@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) && 
+             data.uid == request.auth.uid &&
+             data.email is string &&
+             data.email.size() <= 100;
+    }
+
+    function isValidGarden(data) {
+      return data.keys().hasAll(['userId', 'name', 'roomType']) &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() <= 64 &&
+             data.roomType in ['Living Room', 'Bedroom', 'Kitchen', 'Office', 'Basement'];
+    }
+
+    function isValidPlant(data) {
+      return data.keys().hasAll(['userId', 'gardenId', 'species']) &&
+             data.userId == request.auth.uid &&
+             data.gardenId is string &&
+             data.species is string && data.species.size() <= 64;
+    }
+
+    // --- Collections ---
+
+    // 1. Users
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+                    incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']);
+    }
+
+    // 2. Gardens
+    match /gardens/{gardenId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidGarden(incoming()) && isValidId(gardenId);
+      allow update: if isOwner(existing().userId) && isValidGarden(incoming()) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['name', 'roomType', 'ambientLight', 'updatedAt']);
+      allow delete: if isOwner(existing().userId);
+
+      // 3. Plants (Sub-collection)
+      match /plants/{plantId} {
+        allow list: if isOwner(get(/databases/$(database)/documents/gardens/$(gardenId)).data.userId);
+        allow get: if isOwner(get(/databases/$(database)/documents/gardens/$(gardenId)).data.userId);
+        allow create: if isOwner(incoming().userId) && isValidPlant(incoming()) && incoming().gardenId == gardenId;
+        allow update: if isOwner(existing().userId) && isValidPlant(incoming()) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'status', 'lastWatered', 'waterFrequencyDays', 'imageUrl', 'updatedAt']);
+        allow delete: if isOwner(existing().userId);
+      }
+    }
+
+    // 4. Water Logs
+    match /plants/{plantId}/logs/{logId} {
+       allow list: if isSignedIn(); // Simplified for now, but usually restricted by parent
+       allow create: if isSignedIn() && incoming().userId == request.auth.uid && incoming().plantId == plantId;
+       allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile in GreenRoom",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Garden": {
+      "title": "Garden",
+      "description": "An indoor garden space",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "roomType": { "type": "string", "enum": ["Living Room", "Bedroom", "Kitchen", "Office", "Basement"] },
+        "ambientLight": { "type": "string", "enum": ["Low", "Medium", "High", "Direct Sun"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "roomType"]
+    },
+    "Plant": {
+      "title": "Plant",
+      "description": "A plant within a garden",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "gardenId": { "type": "string" },
+        "species": { "type": "string" },
+        "nickname": { "type": "string" },
+        "status": { "type": "string", "enum": ["Healthy", "Thirsty", "Needs Attention", "Dormant"] },
+        "lastWatered": { "type": "string", "format": "date-time" },
+        "waterFrequencyDays": { "type": "integer" },
+        "lightingNeeds": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "gardenId", "species"]
+    },
+    "WaterLog": {
+      "title": "Water Log",
+      "description": "History of watering events",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "plantId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "amount": { "type": "string" }
+      },
+      "required": ["userId", "plantId", "timestamp"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "gardens/{gardenId}": {
+      "schema": "Garden",
+      "description": "Indoor garden spaces"
+    },
+    "gardens/{gardenId}/plants/{plantId}": {
+      "schema": "Plant",
+      "description": "Plants in a garden"
+    },
+    "plants/{plantId}/logs/{logId}": {
+      "schema": "WaterLog",
+      "description": "Watering logs for a plant"
+    }
+  }
+}
